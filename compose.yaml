@@ -1,13 +1,15 @@
 services:
   web:
-    build: .
+    image: ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0
     ports:
       - '127.0.0.1:3000:3000'
     environment:
+      NODE_ENV: production
       HOST: 0.0.0.0
-      PORT: 3000
-      # Set only the actual reverse proxy IP/CIDR. Never use "true".
-      # TRUST_PROXY: "172.18.0.1/32"
+      PORT: '3000'
+      # Empty defaults are safe; set only actual reverse proxy IPs/CIDRs.
+      TRUST_PROXY: '${TRUST_PROXY:-}'
+      CORS_ORIGINS: '${CORS_ORIGINS:-}'
     init: true
     read_only: true
     tmpfs:
@@ -20,3 +22,13 @@ services:
     pids_limit: 100
     stop_grace_period: 15s
     restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/healthz').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"
+      interval: 30s
+      timeout: 5s
+      start_period: 10s
+      retries: 3

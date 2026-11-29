@@ -27,11 +27,18 @@ npm start
 - URL 驱动的关键词、分类、字幕组、上传者及上游排序；支持分享链接、浏览历史、筛选重置与分页/跳页。
 - 当前页时间/大小排序、单条或批量磁力复制、全选/反选、磁力打开和原站详情链接。
 - SSR、响应式布局、浅色/深色/系统主题、无 JavaScript 的搜索及翻页。
+- 可安装 PWA：支持独立窗口启动及添加到主屏幕；需要联网，不提供离线访问。
 - 显示抓取时间和旧数据提示；未知值与零值分开显示。
 
 搜索选项采用 **dmhy-2026-11-29 静态快照**，页面与 `/api/options` 共用；快照外合法 ID 仍可通过条目或 URL 查询。没有总条数，不宣称存在下一页。“刷新”读取共享缓存，不会绕过十分钟新鲜期，也不会自动轮询。
 
 2026-11-29 已同步[原站高级搜索](https://share.dmhy.org/topics/advanced-search?team_id=0&sort_id=0&orderby=)的全部 **20 个分类、97 个联盟（均含“全部”）、3 种排序**，保留原站名称与顺序，正确解码 HTML 实体。快照位于 `server/options.ts`，经宿主客户端薄包装统一提供；不修改发布包，不增加运行时抓取或自动更新。
+
+## 安装到桌面 / 主屏幕
+
+使用 HTTPS 打开站点，在 Chrome/Edge 菜单中选择“安装应用”，或在 iOS 的分享菜单中选择“添加到主屏幕”。开发测试可使用 localhost / 127.0.0.1，普通局域网 HTTP 地址不满足安装条件。安装入口与提示由浏览器决定。
+
+应用以独立窗口打开，启动地址为首页，不保留安装时的搜索条件。**不注册 Service Worker、不添加离线缓存或后台同步**；搜索、页面和 API 仍需网络，动态响应仍为 `no-store`。已有服务端十分钟数据缓存不变。
 
 ## API
 
@@ -67,12 +74,17 @@ npm run check:upstream   # API 一次真实查询 + SSR 复用缓存；不是默
 ## 部署
 
 ```sh
-docker compose up --build -d
+docker compose pull
+docker compose up -d
 ```
 
-默认仅将容器端口发布到宿主 `127.0.0.1:3000`，由 HTTPS 反向代理对外提供访问。无需数据库、持久化卷或独立爬虫容器。
+仓库 `compose.yaml` 使用 **`ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0`**，支持 amd64/arm64，Docker 自动选择架构。此处按该版本镜像已公开发布的情况编写；无需本地构建。完整可复制的 Compose YAML、全部环境变量、Docker run 和升级说明见[部署文档](docs/deployment.md#容器与升级)。
 
-完整配置、限流、代理和运维说明见 [docs/deployment.md](docs/deployment.md)；里程碑及实际验收记录见 [plan.md](plan.md) 和 [docs/verification.md](docs/verification.md)。
+默认仅将容器端口发布到宿主 `127.0.0.1:3000`，由 HTTPS 反向代理对外提供访问。无需数据库、持久化卷或独立爬虫容器。Compose 环境变量包含 `NODE_ENV`、`HOST`、`PORT`、`TRUST_PROXY` 和 `CORS_ORIGINS`；可信代理和跨域默认均为空。
+
+main 推送并通过 CI 后，版本变化会自动发布 GitHub Release（说明提取自 CHANGELOG 对应版本）和双架构 GHCR 镜像。首次 2.0.0 即使版本号已在此前提交，也会在 Release 不存在时发布；后续同版本不重复发布。发布过程与权限设置见[自动发布说明](docs/deployment.md#自动发布维护者)。
+
+完整配置、限流、代理和运维说明见 [docs/deployment.md](docs/deployment.md)；里程碑及实际验收记录见 [plan.md](plan.md) 和 [docs/verification.md](docs/verification.md)；提交历史整理见 [CHANGELOG.md](CHANGELOG.md)。
 
 ## 边界
 

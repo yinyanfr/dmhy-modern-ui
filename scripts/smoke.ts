@@ -41,6 +41,8 @@ try {
   const base = `http://127.0.0.1:${address}`;
   for (const [path, expected] of [
     ['/healthz', 200],
+    ['/site.webmanifest', 200],
+    ['/apple-touch-icon.png', 200],
     ['/api/options', 200],
     ['/api/list?page=0', 400],
     ['/?page=0', 400],
@@ -50,6 +52,16 @@ try {
     if (response.status !== expected)
       throw new Error(`${path}: ${response.status} instead of ${expected}`);
     const body = await response.text();
+    if (path === '/site.webmanifest') {
+      const manifest = JSON.parse(body);
+      if (
+        manifest.id !== '/' ||
+        manifest.start_url !== '/' ||
+        manifest.scope !== '/' ||
+        manifest.display !== 'standalone'
+      )
+        throw new Error('PWA launch configuration missing');
+    }
     if (path === '/api/options') {
       const options = JSON.parse(body);
       if (

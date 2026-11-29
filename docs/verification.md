@@ -30,10 +30,10 @@
 | ------------------------ | ---------------------------------------------------------------------------------------- |
 | `npm ci`                 | 可从 lockfile 干净安装，无旧 Umi postinstall                                             |
 | `npm run check`          | Prettier 只读、ESLint、路由类型生成及 tsc 通过                                           |
-| `npm test`               | 43 项离线测试通过                                                                        |
+| `npm test`               | 70 项离线测试通过                                                                        |
 | `npm run build`          | browser / SSR 生产构建通过                                                               |
 | `npm run test:smoke`     | 生产/开发入口及实际 npm run dev 通过；包含上下文 HMR、静态缓存、浏览器边界、SIGTERM 退出 |
-| `npm run test:e2e`       | 12 项通过（6 个场景 × desktop/mobile），使用生产模式和构建后服务                         |
+| `npm run test:e2e`       | 14 项通过（7 个场景 × desktop/mobile），使用生产模式和构建后服务                         |
 | `npm run test:container` | Docker 构建通过；镜像内离线 SSR/API、普通入口健康检查及退出通过                          |
 | `npm run check:upstream` | 升级前真实 API 80 条、SSR 200 且复用缓存；RR8 迁移未重复访问真实上游                     |
 
@@ -132,3 +132,25 @@
 `withSearchOptions` 只覆盖宿主客户端的 getOptions；getList、取消信号及 close 均委托给原来的单个爬虫实例。页面 loader 与库 HTTP router 使用同一个包装客户端，排序下拉也读取 options，不再单独硬编码。未修改发布包、列表解析器、查询白名单或列表缓存/调度；快照外合法 ID 仍可使用。选项不会在每次请求时抓取，也没有后台自动更新。
 
 通过 `npm run check`、43 项离线测试、生产构建、开发/生产及 npm dev smoke、12 项 E2E、Docker 非 root/只读容器验收。新增选项数量/关键标签/顺序/实体/防修改检查及列表调用/关闭委托检查；集成与浏览器检查对比 SSR 下拉和 `/api/options` 三组完整选项；实际生产/开发入口 smoke 验证快照日期及数量。除显式读取高级搜索片段外，测试均离线，没有重新抓取真实列表、提交、推送或发布镜像。
+
+## 联网 PWA
+
+按用户“PWA 化，无需离线可用”的要求，补齐 `public/site.webmanifest`：稳定 id、首页 start_url、根 scope、中文语言、描述、standalone 显示及本地 192/512px 图标；不把当前搜索 URL 作为应用标识或启动地址。根文档提供 180px Apple touch icon、移动端安装相关元数据，浏览器 theme-color 随浅/深色主题切换。
+
+依据 [MDN 安装要求](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)，Service Worker 不再是现代浏览器安装 PWA 的必需条件。本项目不注册 worker、不使用 Cache Storage、不提供离线 fallback 或后台同步；动态页面/API 的 no-store 和服务端数据缓存不变。线上要求 HTTPS，本机回环地址可用于测试。
+
+新增桌面/移动 Chromium PWA 回归，验证浏览器解析 manifest 无错误、manifest MIME/固定启动字段、图标实际尺寸与 MIME、Apple 元数据、主题色、404 页面仍引用 manifest、没有 worker/Cache Storage 条目及动态页面 no-store。实际开发/生产入口 smoke 增加 manifest 与 Apple 图标检查。初次新增测试发现框架文档响应含重复 no-store 指令，改为按去重后的指令集合检查语义，不修改原有响应缓存逻辑。
+
+本轮通过 `npm run check`、43 项离线测试、生产构建、开发/生产及 npm dev smoke、14 项桌面/移动 E2E、Docker 非 root/只读容器验收。未执行操作系统级安装、Safari/iOS 真机或公开 HTTPS 域名验收；浏览器是否显示主动安装提示及菜单入口仍受平台策略影响。不宣称提供离线能力。未访问真实上游、提交或推送。
+
+## 版本自动发布与 GHCR 部署文档
+
+新增由 CI 成功后调用的 `.github/workflows/release.yml`：仅 main push 或 main 上手动运行 CI 才进入发布。`scripts/release.ts` 比较 push 前后 package 版本并检查 GitHub Release；2.0.0 在尚无 Release 时走一次性首发，不要求本次再次修改版本号。后续普通同版本 push 不重发；main 手动运行 CI 可补发未完成版本。已存在正式 Release 则跳过；同名 draft 或指向其他提交的已有 tag 显式失败，GitHub 查询异常也不当成“未发布”。
+
+发布前要求 CHANGELOG 存在唯一非空的 `## [x.y.z]` 章节（稳定版本），自动提取完整详细条目并附加镜像、部署文档和索引 digest。使用 QEMU/Buildx 构建 amd64、arm64 版本标签，推送并检查远程多架构索引后才创建指向本次 SHA 的 tag/Release。不推 latest 或 npm 包，不自动覆盖已发布版本。Actions 引用经官方仓库核实的当前稳定版并固定 commit SHA（Node 24 runtime）；仅镜像 job 有 packages 写权限，仅 Release job 有 contents 写权限，main 发布入口权限允许下游按需收窄。
+
+根 `compose.yaml`、README 和部署文档改为按 `ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0` 已发布的部署目标编写，提供一致的完整 Compose、五项宿主环境变量、健康检查、资源限制、Docker run 和升级/回滚说明。明确首次 GHCR 包可能仍为 Private，匿名部署前需检查 Public 可见性。
+
+新增 27 项离线发布测试，覆盖版本变化、2.0.0 同版本首发、已发布跳过、手动补发、版本/镜像名称校验、CHANGELOG 缺失/重复/空章节与正文提取、镜像说明生成、GitHub 200/404/draft/鉴权失败/服务异常处理。本轮通过 `npm run check`、70 项离线测试、build、smoke、14 项 E2E、Docker 非 root/只读容器验收、`docker compose config --quiet`；下载并校验 SHA256 的 actionlint 1.7.12 检查两份 workflow 通过，实际 2.0.0 Release notes 生成通过。
+
+以上仅为本地和静态验证；**尚未执行远程 GitHub Actions、GHCR 双架构推送或 GitHub Release 创建**。本地容器验收仍是 Linux arm64，不以此宣称远程 amd64 构建已通过。没有尝试拉取假定已发布的 2.0.0 镜像、没有登录/更改 GHCR 可见性、没有访问真实列表上游、提交或推送。本轮 Docker 部署文档按用户指定的已发布情形编写，不是远程发布完成记录。

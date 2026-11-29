@@ -9,6 +9,7 @@
 - `server.ts` 是唯一生产/开发宿主，显式创建一次爬虫客户端；`server/app.ts` 提供安全头、统一限流、API router；页面经路由上下文直接调用同一个客户端，不发内部 HTTP。
 - `app/routes/home.tsx` 的 loader 负责查询/结果；URL 是已提交搜索状态的唯一来源。本地表单草稿、本地排序和批量选择不需要全局状态库。
 - UI 沿用用户提供的旧版桌面/移动截图：冻鳗花园图标与顶栏、紧凑搜索、分类/联盟/顺序筛选、白底资源列表、蓝色标题与行内标签。不添加 hero、营销标语或额外大面积介绍区。
+- PWA 仅提供安装/独立窗口能力，明确需要联网；manifest 固定 id/start_url/scope 为 `/`，不携带搜索条件。不注册 Service Worker、不加离线缓存或后台同步，不改变动态 no-store 与爬虫缓存边界。
 - `server/query.ts` 严格检查原始编码和重复字段，再调用库的 `normalizeQuery`。库的 raw HTTP parser 不是公开导出；API 使用库 router 的验证，不导入包内私有路径。
 - API `/api/list`、`/api/options` 复用库 router，而非完整 app；宿主补足限流、错误、安全头。`/healthz` 不访问上游。未知 API 404，其他路径由页面路由处理。
 - 爬虫包只能出现在服务端运行逻辑中。浏览器模块中可 `import type`，不要将工厂或解析器打入客户端；`npm run test:smoke` 会检查产物。
@@ -23,6 +24,7 @@
 - `npm run check` = 只读 format:check + ESLint + react-router typegen/tsc；生成 `.react-router` 不手改。
 - `npm test` 离线；`npm run build` 后运行 `npm run test:smoke`、`npm run test:e2e`。E2E 先 `npx playwright install chromium`。
 - `npm run test:container` 需要已运行的 Docker daemon，构建本地 smoke 镜像并清理自己创建的容器，不发布镜像。
+- main push 通过 CI 后由 `.github/workflows/release.yml` 检测版本，按 CHANGELOG 的唯一 `## [x.y.z]` 章节发布 GitHub Release 与 amd64/arm64 GHCR 镜像。2.0.0 未发布时允许一次性同版本首发；正常同版本 push 不重复发布。镜像发布成功并校验双架构后才创建 Release，不覆盖已有正式发布或移动已有 tag。部署示例使用 GHCR 精确版本，不把本地测试当成远程发布成功。
 - `npm run check:upstream` 是显式单次网络检查；默认测试禁止抓取真实上游，不以真实上游做压力/故障测试。
 - `npm run format` 会写文件；`npm run format:check` 不写。无自动提交 hooks。
 - `test/fixture.ts` 和 `test/serve.ts` 仅用于注入测试；不能给生产入口加环境变量 fixture 开关，运行镜像不得复制测试目录。
