@@ -1,0 +1,10 @@
+.git
+node_modules
+build
+.react-router
+test-results
+playwright-report
+.env
+.env.*
+coverage
+*.log

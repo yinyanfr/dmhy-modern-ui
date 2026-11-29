@@ -1,0 +1,22 @@
+services:
+  web:
+    build: .
+    ports:
+      - '127.0.0.1:3000:3000'
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3000
+      # Set only the actual reverse proxy IP/CIDR. Never use "true".
+      # TRUST_PROXY: "172.18.0.1/32"
+    init: true
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    pids_limit: 100
+    stop_grace_period: 15s
+    restart: unless-stopped
