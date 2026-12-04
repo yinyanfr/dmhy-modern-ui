@@ -54,7 +54,7 @@ PWA 安装同样要求 HTTPS（本机 localhost / 127.0.0.1 可用于开发测�
 
 ## 容器与升级
 
-以下示例按 **`ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0` 已发布且允许公开拉取**编写。镜像同时包含 `linux/amd64`、`linux/arm64`，Docker 自动选择宿主架构，不需要设置 `platform`，也无需在服务器安装 Node/npm 或克隆源码。镜像可见性与 GitHub 仓库可见性独立；若包尚为 Private，需由维护者在 GitHub Packages 设置为 Public，或先用具有 `read:packages` 权限的凭据登录 GHCR。
+以下示例使用精确版本 **`ghcr.io/yinyanfr/dmhy-modern-ui:2.1.0`**，执行前须确认对应 GitHub Release 已创建且镜像允许公开拉取。发布流程会先验证镜像包含 `linux/amd64`、`linux/arm64` 再创建 Release；Docker 自动选择宿主架构，不需要设置 `platform`，也无需在服务器安装 Node/npm 或克隆源码。镜像可见性与 GitHub 仓库可见性独立；若包尚为 Private，需由维护者在 GitHub Packages 设置为 Public，或先用具有 `read:packages` 权限的凭据登录 GHCR。
 
 ### Docker Compose（推荐）
 
@@ -63,7 +63,7 @@ PWA 安装同样要求 HTTPS（本机 localhost / 127.0.0.1 可用于开发测�
 ```yaml
 services:
   web:
-    image: ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0
+    image: ghcr.io/yinyanfr/dmhy-modern-ui:2.1.0
     ports:
       - '127.0.0.1:3000:3000'
     environment:
@@ -122,7 +122,7 @@ docker compose ps
 不使用 Compose 时，等价运行示例：
 
 ```sh
-docker pull ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0
+docker pull ghcr.io/yinyanfr/dmhy-modern-ui:2.1.0
 docker run -d \
   --name dmhy-modern-ui \
   --init \
@@ -140,7 +140,7 @@ docker run -d \
   -e PORT=3000 \
   -e TRUST_PROXY= \
   -e CORS_ORIGINS= \
-  ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0
+  ghcr.io/yinyanfr/dmhy-modern-ui:2.1.0
 ```
 
 ### 运维与升级

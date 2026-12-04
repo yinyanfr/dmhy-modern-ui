@@ -1,6 +1,5 @@
 import { useState } from 'react';
-import { useMounted } from '@mantine/hooks';
-import { Alert, useMantineColorScheme } from '@mantine/core';
+import { Alert } from '@mantine/core';
 import {
   data,
   Form,
@@ -30,6 +29,9 @@ import {
 } from '../lib/display.ts';
 import type { LocalSort } from '../lib/display.ts';
 import { Icon } from '../components/icon';
+import { Header } from '../components/header';
+import { useListHistory } from '../lib/use-list-history';
+import { listHistoryKey } from '../lib/list-history';
 
 export async function loader({ request, context }: Route.LoaderArgs) {
   const { client, requestId } = context.get(hostContext);
@@ -66,39 +68,6 @@ export function headers({ loaderHeaders }: Route.HeadersArgs) {
   };
 }
 
-function ThemeToggle() {
-  const { colorScheme, setColorScheme } = useMantineColorScheme();
-  const mounted = useMounted();
-  return (
-    <label className="theme-toggle" title="切换浅色、深色或跟随系统">
-      <span aria-hidden="true" className="theme-scenery">
-        ☀ <span>☾</span>
-      </span>
-      <select
-        aria-label="主题"
-        value={mounted ? colorScheme : 'auto'}
-        onChange={(event) =>
-          setColorScheme(event.target.value as 'auto' | 'dark' | 'light')
-        }
-      >
-        <option value="auto">跟随系统</option>
-        <option value="light">浅色</option>
-        <option value="dark">深色</option>
-      </select>
-    </label>
-  );
-}
-function Header() {
-  return (
-    <header className="header">
-      <Link to="/" className="brand">
-        <img src="/android-chrome-192x192.png" alt="" width="32" height="32" />
-        冻鳗花园
-      </Link>
-      <ThemeToggle />
-    </header>
-  );
-}
 function OptionSelect({
   name,
   label,
@@ -183,17 +152,43 @@ function Results({
   query,
   busy,
   refresh,
+  fetchedAt,
 }: {
   items: DMHYItem[];
   query: NormalizedQuery;
   busy: boolean;
   refresh: () => void;
+  fetchedAt: string;
 }) {
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [sort, setSort] = useState<LocalSort>('upstream');
+  const location = useLocation();
+  const [saved, update] = useListHistory(
+    listHistoryKey(location.key, JSON.stringify(query)),
+    fetchedAt,
+  );
+  const sort = saved.sort;
+  const selectable = items.filter((item) => safeMagnet(item.magnet));
+  const validIds = new Set(selectable.map((item) => item.id));
+  const selected = new Set(saved.selected.filter((id) => validIds.has(id)));
+  function setSelected(
+    change: Set<string> | ((previous: Set<string>) => Set<string>),
+  ) {
+    update((previous) => ({
+      ...previous,
+      selected: [
+        ...(typeof change === 'function'
+          ? change(new Set(previous.selected.filter((id) => validIds.has(id))))
+          : change),
+      ],
+    }));
+  }
+  function setSort(change: LocalSort | ((previous: LocalSort) => LocalSort)) {
+    update((previous) => ({
+      ...previous,
+      sort: typeof change === 'function' ? change(previous.sort) : change,
+    }));
+  }
   const [message, setMessage] = useState('');
   const [manualLinks, setManualLinks] = useState('');
-  const selectable = items.filter((item) => safeMagnet(item.magnet));
   async function copy(values: string[]) {
     try {
       if (!navigator.clipboard) throw new Error('clipboard unavailable');
@@ -361,14 +356,13 @@ function Results({
                     ) : (
                       <span className="group-tag">{item.group}</span>
                     ))}
-                  <a
+                  <Link
                     className="title"
-                    href={`https://share.dmhy.org/topics/view/${encodeURIComponent(item.id)}.html`}
-                    target="_blank"
-                    rel="noreferrer"
+                    to={`/topics/${item.id}`}
+                    state={{ fromList: location.pathname + location.search }}
                   >
                     {item.title}
-                  </a>
+                  </Link>
                 </div>
                 <div className="metadata">
                   <span>
@@ -521,6 +515,7 @@ export default function Home() {
             query={query}
             busy={busy}
             refresh={() => void revalidator.revalidate()}
+            fetchedAt={result.meta.fetchedAt}
           />
           {!result.data.length && (
             <Alert title="没有找到结果">

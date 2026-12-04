@@ -147,6 +147,7 @@ const snapshot: OptionsResult = {
 export function withSearchOptions(client: DMHYClient): DMHYClient {
   return {
     getList: (query, call) => client.getList(query, call),
+    getTopic: (slug, call) => client.getTopic(slug, call),
     getOptions: async () => structuredClone(snapshot),
     close: () => client.close(),
   };

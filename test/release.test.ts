@@ -111,6 +111,8 @@ describe('changelog release notes', () => {
     );
     expect(notes).toContain('### 新增');
     expect(notes).toContain('### 修复');
-    expect(notes).toContain('### 移除');
+    expect(notes).toContain('### 变更');
+    expect(notes).toContain(`ghcr.io/yinyanfr/dmhy-modern-ui:${version}`);
+    expect(notes).toContain(`/blob/v${version}/docs/deployment.md`);
   });
 });

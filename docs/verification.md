@@ -1,5 +1,33 @@
 # 重构验收记录
 
+## 2.1.0 发布准备（2026-12-04）
+
+- 将本轮详情页、导航状态恢复和缺名文件兼容变更整理为 `2.1.0`；同步 package/lockfile、CHANGELOG 与精确版本部署示例。正式发布由 main 推送后的 CI 和 Release workflow 执行，不手动覆盖已有 tag 或 Release。
+- 版本变更后复跑 `npm run check`、79 项离线测试、build、生产/开发/nodemon smoke、24 项桌面/移动 E2E 全部通过。发布说明测试不再要求每个版本都有“移除”章节，仍验证新增、变更、修复及当前版本镜像/部署链接。
+- 本机 Docker daemon 未运行，未执行本轮本地容器测试；CI 会执行 `test:container`，成功后才进入远程双架构镜像构建及发布。此记录不表示远程发布已完成，也不表示生产服务器已升级。
+
+## 缺名文件兼容（2026-12-04）
+
+- 精确升级公开 npm 依赖至 `dmhy-get-api-unofficial@2.1.1`，更新 lockfile 并使用 `npm ci` 安装。上游 Issue #2 已关闭。
+- 详情按 `filesUnavailableReason: "missing-name"` 显示“文件信息不完整”，保留其他详情；与缺少列表和明确空列表区分，不猜测名称、不返回部分列表、不吞掉其他解析错误。
+- 新增合成 HTML 离线集成测试，经发布库客户端、`withSearchOptions`、API 和页面 loader 验证缺名标记与简介/下载信息保留、同键缓存命中，以及未知文件结构仍为 `PARSE_ERROR`。新增桌面/移动 E2E，验证缺名、无列表、空列表的不同提示、详情刷新及无 console/page 错误。
+- `npm run check`、79 项离线测试、生产构建、生产/开发/nodemon smoke、24 项桌面/移动 E2E 均通过。
+- 通过库客户端对此前失败的 `732034_M_4K_18_%21_UHDTVRip_2160p_HEVC_Ma10p_HDR_AAC_MKV_NHK_BSP4K` 单次真实请求成功：标题、58 个简介顶层节点、磁力和种子链接保留，`files` 缺失且标记为 `missing-name`。此项只验证发布库真实资源契约，不代表远程部署或真实页面端到端验收。
+- 本轮未提交、发布、重建容器或部署；Android 实体设备未测。安装审计为零已知漏洞，仍有 `whatwg-encoding` 弃用提示及 Scarf/fsevents 未批准脚本警告，未额外批准脚本。
+
+## 独立种子详情页（2026-12-03）
+
+精确升级 registry 依赖至 `dmhy-get-api-unofficial@2.1.0`，更新 lockfile 并使用 `npm ci` 安装。下文 2026-11-29 的版本/测试数量为历史记录。
+
+- 新增 `/topics/:slug`，列表标题同标签导航、不使用 Modal/Drawer；直接访问、刷新及无 JavaScript 阅读均支持。页面 loader 与 `/api/topic/:slug` 使用同一个客户端，选项包装只替换 getOptions，透传 getTopic；不遍历列表，不新增上游 HTTP 请求实现。
+- 简介使用固定标签映射（container → div、paragraph → p 等），文本由 React 转义；图片仅为行内占位，无 img/第三方图床请求。显示文件路径和大小，区分缺失列表、明确空列表、未知大小和 0 B；原站种子链接注明会员/未知访问限制，不代理下载。
+- 新增离线集成测试，验证共享客户端、signal 透传、取消、404 安全错误与详情 API/document/data 统一限流；增加桌面/移动 E2E，验证历史后退、搜索条件及滚动恢复、直接访问、刷新、特殊字符 slug、图片占位、安全文本、文件列表、旧缓存提示及错误状态。
+- `npm run check`、77 项离线测试、生产构建、生产/开发及实际 nodemon smoke、22 项桌面/移动 E2E 均通过；无正常详情导航 console/page 错误。E2E 禁止意外外站请求。
+- 审查后修复列表卸载导致排序/勾选丢失，以及详情刷新后的返回链接 hydration 属性不一致。列表 UI 状态由浏览器专用有界存储保存，以历史 key、规范化查询指纹和 fetchedAt 隔离；服务端和 hydration 首次快照一致，SPA 返回时同步恢复。最多 20 条、序列化 200000 字符，仅保存排序/选中 ID/抓取时间，不缓存资源数据、不保存查询词/标题/磁力；存储禁用时降级为内存。
+- 新增 42 行资源的长列表场景，验证真实非零滚动、排序/两项勾选、详情刷新后返回、返回链接实际 href、中键新标签页、分页后返回；增加存储禁用降级 E2E，以及快照稳定性、版本隔离、持久化恢复、容量/长度限制、损坏数据和存储异常离线测试。
+- 没有执行真实上游抓取、容器重建、远程部署或发布；Android 物理设备后退键未实测，仅验证浏览器历史机制及 Chromium 移动模拟。图片、评论、头像、Logo 受上游 2.1.0 契约限制。
+- npm 安装仍报告 `whatwg-encoding` 弃用及 Scarf/fsevents 安装脚本未纳入 allowScripts；没有额外批准脚本。安装时 npm audit 报告 0 项已知漏洞，不代表外部部署安全保证。
+
 日期：**2026-11-29**。本机 macOS arm64，Node **24.14.1**、npm **11.16.0**；Docker Desktop Linux arm64；Chromium 桌面和 iPhone 13 viewport/touch 模拟（不是 Safari 真机）。
 
 ## 依赖与结构

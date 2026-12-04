@@ -1,6 +1,6 @@
 services:
   web:
-    image: ghcr.io/yinyanfr/dmhy-modern-ui:2.0.0
+    image: ghcr.io/yinyanfr/dmhy-modern-ui:2.1.0
     ports:
       - '127.0.0.1:3000:3000'
     environment:

@@ -2,6 +2,7 @@ import { DMHYError } from 'dmhy-get-api-unofficial';
 
 const statuses = {
   INVALID_QUERY: 400,
+  TOPIC_NOT_FOUND: 404,
   NETWORK_ERROR: 502,
   UPSTREAM_TIMEOUT: 504,
   UPSTREAM_STATUS: 502,
@@ -23,7 +24,9 @@ export function publicError(error: unknown) {
       message:
         code === 'INVALID_QUERY'
           ? '查询参数格式或范围无效'
-          : '数据暂时不可用，请稍后手动重试。',
+          : code === 'TOPIC_NOT_FOUND'
+            ? '资源不存在或已被删除。'
+            : '数据暂时不可用，请稍后手动重试。',
     },
     retryAfter:
       known && error.retryAfterMs !== undefined

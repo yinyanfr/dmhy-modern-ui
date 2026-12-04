@@ -51,6 +51,7 @@ describe('official search-options snapshot', () => {
   it('delegates list calls, cancellation and shutdown without using legacy options', async () => {
     const original = fixtureClient();
     const getList = vi.spyOn(original, 'getList');
+    const getTopic = vi.spyOn(original, 'getTopic');
     const legacyOptions = vi.spyOn(original, 'getOptions');
     const close = vi.spyOn(original, 'close');
     const client = withSearchOptions(original);
@@ -61,6 +62,8 @@ describe('official search-options snapshot', () => {
       expect(legacyOptions).not.toHaveBeenCalled();
       await client.getList(query, call);
       expect(getList).toHaveBeenCalledWith(query, call);
+      await client.getTopic('123_full_slug', call);
+      expect(getTopic).toHaveBeenCalledWith('123_full_slug', call);
     } finally {
       await client.close();
     }

@@ -2,16 +2,19 @@
 
 - 动漫花园非官方独立前端，与 `comic-dl` 完全无关。`comic-dl-web` 仅作为架构参考。
 - 已按 `plan.md` 从 Umi 3 重建，并经用户授权升级为 React Router **8** Framework Mode、Express 5、React 19、Mantine 9、Vite、TypeScript、ESM。不要恢复 Umi/Fabric/Yorkie 或旧全局 EelItem 类型。
-- Node **24.x**、npm **11.x**；使用 `npm ci`，提交 `package-lock.json`。精确依赖已发布的 `dmhy-get-api-unofficial@2.0.0`，不使用相邻仓库或 tarball 路径依赖。
+- Node **24.x**、npm **11.x**；使用 `npm ci`，提交 `package-lock.json`。精确依赖已发布的 `dmhy-get-api-unofficial@2.1.1`，不使用相邻仓库或 tarball 路径依赖。
 
 # 结构与数据边界
 
 - `server.ts` 是唯一生产/开发宿主，显式创建一次爬虫客户端；`server/app.ts` 提供安全头、统一限流、API router；页面经路由上下文直接调用同一个客户端，不发内部 HTTP。
 - `app/routes/home.tsx` 的 loader 负责查询/结果；URL 是已提交搜索状态的唯一来源。本地表单草稿、本地排序和批量选择不需要全局状态库。
+- 列表排序/勾选使用浏览器专用有界会话 UI 存储，按历史 key、查询指纹和 fetchedAt 隔离；不缓存资源数据或查询词。SSR/hydration 首次快照一致，SPA 返回同步恢复。存储不可用时只保证同文档内存恢复，不影响搜索。不得用卸载即清空的本地 state 恢复详情导航前的排序/选择。
 - UI 沿用用户提供的旧版桌面/移动截图：冻鳗花园图标与顶栏、紧凑搜索、分类/联盟/顺序筛选、白底资源列表、蓝色标题与行内标签。不添加 hero、营销标语或额外大面积介绍区。
 - PWA 仅提供安装/独立窗口能力，明确需要联网；manifest 固定 id/start_url/scope 为 `/`，不携带搜索条件。不注册 Service Worker、不加离线缓存或后台同步，不改变动态 no-store 与爬虫缓存边界。
 - `server/query.ts` 严格检查原始编码和重复字段，再调用库的 `normalizeQuery`。库的 raw HTTP parser 不是公开导出；API 使用库 router 的验证，不导入包内私有路径。
-- API `/api/list`、`/api/options` 复用库 router，而非完整 app；宿主补足限流、错误、安全头。`/healthz` 不访问上游。未知 API 404，其他路径由页面路由处理。
+- API `/api/list`、`/api/options`、`/api/topic/:slug` 复用库 router，而非完整 app；宿主补足限流、错误、安全头。`/healthz` 不访问上游。未知 API 404，其他路径由页面路由处理。
+- `/topics/:slug` 是独立详情页，loader 直接调用同一个客户端的 getTopic，不遍历列表、不自建抓取/代理。列表标题使用同标签 Link，保留系统后退和滚动恢复，不改为 Modal/Drawer。简介按固定组件映射渲染，不使用 innerHTML；图片仅占位，禁止加载第三方图床。种子链接仅显式用户点击打开，不预取、不代理、不绕过会员限制。
+- 详情的 `filesUnavailableReason: "missing-name"` 显示“文件信息不完整”，继续渲染其他详情；不伪造文件名、不显示零文件，不吞掉其他 `PARSE_ERROR`。与没有文件列表、明确空列表分别处理。
 - 爬虫包只能出现在服务端运行逻辑中。浏览器模块中可 `import type`，不要将工厂或解析器打入客户端；`npm run test:smoke` 会检查产物。
 - 客户端自带十分钟缓存、同键合并、上游并发/间隔、有限陈旧降级。不要添加绕缓存参数、自动轮询、无界重试或第二套解析/缓存。
 - 经用户授权，搜索选项改用 `server/options.ts` 的原站 `dmhy-2026-11-29` 快照（20 分类、97 联盟、3 排序）。宿主只创建一个爬虫客户端，经 `withSearchOptions` 统一供页面/API 使用；仅替换 getOptions，不改变列表缓存/调度/关闭语义。不可恢复页面硬编码排序或包内 legacy-2022 选项，不添加运行时选项爬虫。

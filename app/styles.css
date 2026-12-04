@@ -85,6 +85,68 @@ input[type='checkbox'] {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }
+.topic-nav {
+  margin-bottom: 14px;
+}
+.topic-panel {
+  padding: 20px;
+  background: var(--panel-background);
+  border: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.topic-panel h1 {
+  font-size: 20px;
+  margin: 0 0 18px;
+}
+.topic-panel h2 {
+  font-size: 16px;
+  border-bottom: 1px solid var(--border);
+  padding-bottom: 8px;
+  margin-top: 24px;
+}
+.topic-meta {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+}
+.topic-meta dt {
+  color: var(--muted);
+}
+.topic-meta dd {
+  margin: 0;
+}
+.topic-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.topic-panel textarea {
+  width: 100%;
+  margin-top: 8px;
+}
+.topic-description pre {
+  white-space: pre-wrap;
+}
+.image-placeholder {
+  color: var(--muted);
+  border: 1px dashed var(--border);
+  padding: 2px 6px;
+}
+.topic-files {
+  list-style: none;
+  padding: 0;
+}
+.topic-files li {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+}
+.topic-files li > :last-child {
+  white-space: nowrap;
+}
 .icon {
   width: 16px;
   height: 16px;

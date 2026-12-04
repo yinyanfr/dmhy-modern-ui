@@ -130,7 +130,11 @@ test('SSR works without JavaScript and preserves full detail slug', async ({
     await expect(page.locator('.title').first()).toContainText('服务端');
     await expect(page.locator('.title').first()).toHaveAttribute(
       'href',
-      'https://share.dmhy.org/topics/view/123_full_slug.html',
+      '/topics/123_full_slug',
+    );
+    await page.locator('.title').first().click();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      '示例种子详情',
     );
   } finally {
     await context.close();
