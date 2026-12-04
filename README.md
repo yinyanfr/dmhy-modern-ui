@@ -2,8 +2,6 @@
 
 动漫花园的非官方独立前端，沿用旧版的紧凑搜索与资源列表设计，采用 **React Router 8 Framework Mode + Express 5 + React 19 + Mantine 9**。同一个 Node 服务提供 SSR 页面和公开 API，直接依赖已发布的 `dmhy-get-api-unofficial@2.1.1`，不需要另外部署爬虫。
 
-本项目与 `comic-dl` 完全无关；`comic-dl-web` 仅是架构参考。
-
 ## 快速开始
 
 需要 **Node 24.x、npm 11.x**。

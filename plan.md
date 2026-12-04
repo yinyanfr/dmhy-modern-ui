@@ -3,7 +3,7 @@
 ## 目标与决策
 
 - 将旧 Umi 3 前端重建为公开可访问的动漫花园独立前端：一个仓库、一个 Node 服务、一个 Docker 镜像，同时提供页面和同源 API。
-- 采用 React Router 8 Framework Mode（最初为 7，经用户授权升级）、React、Vite、TypeScript、Express 5；与 `comic-dl-web` 仅共享架构思路，不建立业务依赖。本项目与 `comic-dl` 完全无关。
+- 采用 React Router 8 Framework Mode（最初为 7，经用户授权升级）、React、Vite、TypeScript、Express 5。
 - 采用 Node **24.x**、ESM、npm；精确依赖 `dmhy-get-api-unofficial@2.0.0`，提交 `package-lock.json`，不依赖相邻仓库源码、绝对路径或未发布 tarball。
 - 不升级修补 Umi/Ant Design Pro 旧体系；重新实现页面和状态流，保留有用的产品功能，不机械迁移旧组件。
 - UI 建议采用 Mantine、CSS Modules 和框架自带路由能力；实施时验证所选稳定版本的 Node/React/SSR 兼容性，固定 lockfile，不猜测版本号。不引入另一套全局搜索状态框架。

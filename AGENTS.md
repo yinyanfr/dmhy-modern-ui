@@ -1,6 +1,6 @@
 # 项目边界
 
-- 动漫花园非官方独立前端，与 `comic-dl` 完全无关。`comic-dl-web` 仅作为架构参考。
+- 动漫花园非官方独立前端。
 - 已按 `plan.md` 从 Umi 3 重建，并经用户授权升级为 React Router **8** Framework Mode、Express 5、React 19、Mantine 9、Vite、TypeScript、ESM。不要恢复 Umi/Fabric/Yorkie 或旧全局 EelItem 类型。
 - Node **24.x**、npm **11.x**；使用 `npm ci`，提交 `package-lock.json`。精确依赖已发布的 `dmhy-get-api-unofficial@2.1.1`，不使用相邻仓库或 tarball 路径依赖。
 
